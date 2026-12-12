@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidența pastilelor</title>
+<meta name="theme-color" content="#00a86b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pastile">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b1510,#e6f2ec);--mut:light-dark(#4b5a53,#9db4a9);
+--band:light-dark(#00a86b,#0b4d35);
+--foilA:light-dark(#f5f7f6,#0d271c);--foilB:light-dark(#dde4e0,#071a12);--line:light-dark(#c6d1cb,#285140);
+--bub:light-dark(#ffffff,#133727);--done:light-dark(#00a86b,#34d399);--doneInk:light-dark(#ffffff,#04140d);
+--miss:light-dark(#ffd6e0,#4a1626);--missL:light-dark(#c8244b,#ff8fa8);
+--pink:light-dark(#ffd6e0,#3b1622);--pinkInk:light-dark(#3d0c1b,#ffe3ea);
+--ring:light-dark(#0b1510,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.top button:focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+
+.top{background:var(--band);color:#fff}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.01em}
+.r1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;align-items:center}
+.gh{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;font-weight:600}
+.daynav{display:flex;align-items:center;gap:10px;margin-top:18px}
+.nav{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center;padding:0 0 3px}
+.nav:disabled{opacity:.35}
+.dl{flex:1;display:grid;line-height:1.2}
+.dl strong{font-size:24px;font-weight:800}
+.dl span{font-size:15px;opacity:.92}
+.today{min-height:44px;padding:0 14px;border-radius:22px;border:0;background:#fff;color:#04140d;font-weight:600}
+.prog{display:flex;align-items:center;gap:12px;margin-top:16px}
+.pbar{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s}
+#ptext{font-weight:800;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#nx{margin:6px 0 0;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.wd{min-height:62px;border-radius:12px;border:1.5px solid transparent;background:rgba(255,255,255,.14);color:#fff;display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 2px}
+.wd small{font-size:13px;opacity:.9}
+.wd b{font-size:17px;line-height:1}
+.wd u{display:block;width:70%;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.wd u i{display:block;height:100%;background:#fff}
+.wd[aria-current=date]{border-color:#fff;background:rgba(255,255,255,.3)}
+
+.hint{background:var(--pink);color:var(--pinkInk);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.hint p{margin:0;max-width:60ch}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid currentColor;background:transparent;font-weight:600}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:24px;padding:2px;gap:2px}
+.seg button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:transparent;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.sync{font-size:13px;color:var(--mut)}
+.sync.warn{color:var(--missL);font-weight:600}
+
+.blister{overflow-x:auto;background:linear-gradient(160deg,var(--foilA),var(--foilB));border:1px solid var(--line);border-radius:20px;padding:8px 8px 10px;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0}
+th,td{padding:6px 4px;text-align:center;vertical-align:middle}
+thead th{font-size:14px;font-weight:600;line-height:1.2;vertical-align:bottom;padding-bottom:10px}
+tbody tr+tr>*{border-top:1px dashed var(--line)}
+.st{position:sticky;left:0;z-index:1;background:var(--foilA);text-align:left;padding-left:8px;padding-right:10px;box-shadow:6px 0 6px -6px rgba(0,0,0,.18)}
+.ph{width:80px;min-width:80px;max-width:80px}
+.pn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.pd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-weight:400;font-size:13px;margin-top:2px}
+.cols tbody th.st{font-size:18px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows tbody th.st{font-size:15px;font-weight:600;width:124px;min-width:112px;max-width:150px;white-space:normal}
+.rows thead th.tm{min-width:66px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.now{color:var(--done)}
+.tag{display:block;width:max-content;margin-top:2px;font-size:13px;font-weight:600;font-style:normal;color:var(--doneInk);background:var(--done);border-radius:8px;padding:0 6px}
+.rows thead .tag{margin-inline:auto}
+.b{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--line);background:var(--bub);box-shadow:inset 0 -4px 0 rgba(0,0,0,.05),0 2px 3px rgba(0,0,0,.14);display:grid;place-items:center;padding:0;margin:0 auto;color:var(--doneInk)}
+.b svg{width:28px;height:28px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;fill:none}
+.b.done{background:var(--done);border-color:var(--done);box-shadow:inset 0 3px 7px rgba(0,0,0,.22)}
+.b.miss{background:var(--miss);border:2px dashed var(--missL)}
+td small{display:block;font-size:13px;line-height:1.2;color:var(--mut);margin-top:3px;min-height:1.2em;font-variant-numeric:tabular-nums}
+td.off i{display:block;width:8px;height:8px;border-radius:50%;background:var(--line);margin:21px auto}
+.empty{padding:24px 12px;color:var(--mut);margin:0}
+.key{font-size:14px;color:var(--mut);margin:12px 0 0;max-width:70ch}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+textarea{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bub);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+
+.hist{background:var(--pink);color:var(--pinkInk)}
+.hist h2{font-size:clamp(24px,5vw,32px);line-height:1.1;margin:0 0 12px;font-weight:800}
+.hrow{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:12px;align-items:center;width:100%;min-height:44px;border:0;border-bottom:1px solid light-dark(rgba(61,12,27,.12),rgba(255,227,234,.12));background:transparent;text-align:left;padding:4px 0;color:inherit}
+.hb{height:14px;border-radius:7px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1));overflow:hidden}
+.hb i{display:block;height:100%;background:var(--done)}
+.hn{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.hrow[aria-current=date]{font-weight:800}
+.hist .empty{color:inherit;padding:0}
+
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.shh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--band);color:#fff;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.shh h2{margin:0;font-size:20px;font-weight:800}
+.shh .save{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#fff;color:#04140d;font-weight:800}
+.shh .save:disabled{opacity:.5}
+.shb{max-width:720px;margin:0 auto;padding:8px 16px 120px}
+.shb h3{font-size:22px;line-height:1.15;margin:26px 0 6px;font-weight:800}
+.note{color:var(--mut);margin:0 0 12px;font-size:15px}
+.note.warn{color:var(--missL);font-weight:600}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bub);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
+input[type=time]{width:auto;min-width:120px;font-variant-numeric:tabular-nums}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sm{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bub);font-weight:600;font-size:15px}
+.sm:disabled{opacity:.4}
+.sm.arm{background:var(--missL);border-color:var(--missL);color:#fff}
+.pc{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px;display:grid;gap:8px;background:linear-gradient(160deg,var(--foilA),var(--foilB))}
+.dur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dur label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}.dinfo{margin:0;font-size:14px}.cz{color:var(--done);font-weight:600}
+.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.tvs{display:contents}.tms label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}.tms input[type=time]{width:100%}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bub);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}select:focus-visible{outline:3px solid var(--ring);outline-offset:2px}#addP2{margin-bottom:12px}
+.pc1{display:flex;gap:8px;align-items:center}
+.num{font-weight:800;font-size:18px;width:1.7em;text-align:center;flex:none}
+.chips,.pc2{display:flex;flex-wrap:wrap;gap:6px}
+.pc2{justify-content:flex-end}
+.chip{min-height:44px;min-width:72px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--bub);font-weight:600;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true],.sm[aria-pressed=true]{background:var(--done);border-color:var(--done);color:var(--doneInk)}
+.lab{display:inline-flex;align-items:center;cursor:pointer}.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.lab:focus-within{outline:3px solid var(--ring);outline-offset:2px}
+.add{min-height:48px;padding:0 16px;border-radius:24px;border:1.5px dashed var(--ink);background:transparent;font-weight:600;width:100%;margin-top:4px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:15px}
+.toast button{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--done);color:var(--doneInk);font-weight:800;flex:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+ <div class="wrap">
+  <div class="r1">
+   <h1>Evidența pastilelor</h1>
+   <div class="tools"><button id="setBtn" class="gh">Setări</button></div>
+  </div>
+  <div class="daynav">
+   <button id="prev" class="nav" aria-label="Ziua precedentă">‹</button>
+   <div class="dl" aria-live="polite"><strong id="dn">Azi</strong><span id="ds"></span></div>
+   <button id="toToday" class="today" hidden>Azi</button>
+   <button id="next" class="nav" aria-label="Ziua următoare">›</button>
+  </div>
+  <div class="prog"><div class="pbar" aria-hidden="true"><i id="pfill"></i></div><span id="ptext">0/0</span></div>
+  <p id="nx"></p>
+  <div class="week" id="week" aria-label="Ultimele 7 zile"></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <div id="hint" class="hint" hidden>
+   <p><strong>Primul pas:</strong> scrie numele celor 14 pastile și orele la care se iau. Până atunci tabelul folosește nume provizorii (Pastila 1, Pastila 2…).</p>
+   <button id="hintBtn" class="btn solid">Deschide setările</button>
+  </div>
+  <div class="bar2">
+   <div class="seg" role="group" aria-label="Așezarea tabelului">
+    <button id="vC" aria-pressed="true">Pastile pe coloane</button>
+    <button id="vR" aria-pressed="false">Pastile pe rânduri</button>
+   </div>
+   <span id="sync" class="sync" role="status">Salvat pe acest telefon</span>
+  </div>
+  <div class="blister"><table id="grid" class="cols"></table></div>
+  <p class="key">Atinge un cerc ca să pui X; ora bifării apare dedesubt. Atinge din nou ca să ștergi bifa. Cercul roz cu margine punctată înseamnă o doză trecută de oră și nebifată. Punctul gri înseamnă că pastila nu se ia la ora aceea.</p>
+  <div class="act"><button id="copyBtn" class="btn">Copiază raportul zilei</button></div>
+  <textarea id="cbox" rows="9" readonly hidden aria-label="Raportul zilei, de copiat"></textarea>
+ </div>
+</main>
+
+<section class="hist band" aria-labelledby="hh">
+ <div class="wrap">
+  <h2 id="hh">Ultimele 14 zile</h2>
+  <div id="hist"></div>
+ </div>
+</section>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+ <div class="shh"><button id="shX" class="gh">Renunță</button><h2 id="shT">Setări</h2><button id="shS" class="save">Salvează</button></div>
+ <div class="shb" id="shb">
+  <p id="shLoad" class="note">Se încarcă setările salvate…</p>
+  <div id="shForm">
+   <p id="shMsg" class="note warn" hidden></p>
+   <h3>Pastilele</h3>
+   <p class="note">La fiecare pastilă scrie numele, alege de câte ori pe zi se ia și ora fiecărei administrări. La „Câte zile” pune durata tratamentului (gol = fără limită). Rândurile tabelului se fac singure din orele tuturor pastilelor.</p>
+   <button id="addP2" class="add" data-add>+ Adaugă pastilă</button>
+   <div id="pList"></div>
+   <button id="addP" class="add" data-add>+ Adaugă pastilă</button>
+   <h3>Copie de siguranță</h3>
+   <p class="note">Datele stau doar pe acest telefon. Dacă se șterg datele browserului sau aplicația de pe ecranul principal, se pierd. Fă din când în când o copie și păstreaz-o (în Fișiere, în Notițe sau trimisă pe email).</p>
+   <div class="trow"><button id="bkF" class="sm">Descarcă o copie</button><button id="bkT" class="sm">Copiază copia ca text</button></div>
+   <p class="note">Restaurarea înlocuiește toate datele de acum cu cele din copie.</p>
+   <div class="trow"><label class="sm lab" for="rsF">Restaurează din fișier</label><input type="file" id="rsF" accept="application/json,.json,.txt" class="vh"></div>
+   <textarea id="rsT" rows="4" placeholder="…sau lipește aici textul copiei" aria-label="Textul copiei de siguranță"></textarea>
+   <div class="trow" style="margin-top:8px"><button id="rsB" class="sm">Restaurează din text</button></div>
+   <p id="bkMsg" class="note warn" hidden></p>
+  </div>
+ </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="tundo">Anulează</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const uid=p=>p+Math.random().toString(36).slice(2,9);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=(s,o)=>parse(s).toLocaleDateString('ro-RO',o);
+const TIME=/^\d\d:\d\d$/,DATE=/^\d{4}-\d\d-\d\d$/;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const doze=n=>n===1?'o doză':n+(n===0||(n%100>0&&n%100<20)?' doze':' de doze');
+const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function defaults(){
+  const times=['08:00','14:00','20:00'].map((t,i)=>({id:'t'+(i+1),t}));
+  const pills=Array.from({length:14},(_,i)=>({id:'p'+(i+1),name:'Pastila '+(i+1),dose:'',days:0,start:'',times:times.map(t=>t.id)}));
+  return {times,pills};
+}
+function clean(c){
+  if(!c||!Array.isArray(c.times)||!Array.isArray(c.pills))return null;
+  const times=c.times.filter(t=>t&&typeof t.id==='string'&&TIME.test(t.t)).map(t=>({id:t.id,t:t.t}));
+  const ids=new Set(times.map(t=>t.id));
+  const pills=c.pills.filter(p=>p&&typeof p.id==='string').map(p=>({id:p.id,name:String(p.name??''),dose:String(p.dose??''),days:Number.isInteger(p.days)&&p.days>0&&p.days<=3650?p.days:0,start:typeof p.start==='string'&&DATE.test(p.start)?p.start:'',times:Array.isArray(p.times)?p.times.filter(x=>ids.has(x)):[]}));
+  return {times,pills};
+}
+
+let cfg=clean(LS.get('pt.cfg'))||defaults();
+let cfgSaved=!!LS.get('pt.saved',0);
+let days=LS.get('pt.days',{});
+if(!days||typeof days!=='object')days={};
+let over={};
+let today=ymd(new Date()),sel=today;
+let view=LS.get('pt.view','cols')==='rows'?'rows':'cols';
+const ready=()=>true;
+
+function setSync(msg,warn){const s=$('sync');s.textContent=msg;s.classList.toggle('warn',!!warn)}
+function markOf(date,k){const o=over[date+'|'+k];if(o!==undefined)return o;const d=days[date];return d&&d[k]||null}
+function onDate(p,d){return !(p.days>0&&p.start)||(d>=p.start&&d<=addD(p.start,p.days-1))}
+function isDue(p,t,d){return p.times.includes(t.id)&&onDate(p,d)}
+function shown(d){return cfg.pills.filter(p=>onDate(p,d)||cfg.times.some(t=>markOf(d,t.id+'_'+p.id)))}
+function course(p,d){if(!(p.days>0&&p.start))return '';const n=Math.round((parse(d)-parse(p.start))/864e5)+1;return n>=1&&n<=p.days?`ziua ${n} din ${p.days}`:''}
+const zile=n=>n===1?'o zi':n+(n%100>0&&n%100<20?' zile':' de zile');
+function durInfo(p){
+  if(!(p.days>0))return 'Fără limită: se ia în fiecare zi.';
+  const s=p.start||today,e=addD(s,p.days-1),f=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+  if(e<today)return `Tratament încheiat: ultima zi a fost ${f(e)}. Nu mai apare în tabel.`;
+  if(s>today)return `${cap(zile(p.days))}: începe ${f(s)}, ultima zi ${f(e)}.`;
+  return `${cap(zile(p.days))}: ultima zi este ${f(e)}.`;
+}
+function activeKeys(date){const a=[];for(const p of cfg.pills)for(const t of cfg.times)if(isDue(p,t,date))a.push(t.id+'_'+p.id);return a}
+function stats(date){const a=activeKeys(date);let n=0;for(const k of a)if(markOf(date,k))n++;return{done:n,total:a.length}}
+function isMiss(date,t){if(date<today)return true;if(date>today)return false;return nowM()>mins(t.t)+60}
+function nowSlot(T){if(sel!==today||!T.length)return null;const m=nowM();let best=null,bd=1e9;for(const t of T){const d=Math.abs(mins(t.t)-m);if(d<bd){bd=d;best=t}}return bd<=60?best.id:null}
+
+function nextLine(st){
+  if(!st.total)return 'Nicio doză programată. Alege orele din Setări.';
+  const due=[];let late=0;
+  for(const t of cfg.times){let open=0;for(const p of cfg.pills)if(isDue(p,t,sel)&&!markOf(sel,t.id+'_'+p.id)){open++;if(isMiss(sel,t))late++}if(open)due.push([t,open])}
+  if(st.done===st.total)return sel===today?'Toate dozele de azi sunt bifate.':'Toate dozele din această zi au fost bifate.';
+  if(sel<today)return `${cap(doze(late))} ${late===1?'a rămas nebifată':'au rămas nebifate'}.`;
+  const parts=[];
+  if(late)parts.push(`${cap(doze(late))} ${late===1?'întârziată':'întârziate'}`);
+  const m=nowM(),nx=due.find(([t])=>mins(t.t)+60>=m);
+  if(nx)parts.push(`${parts.length?'u':'U'}rmează ${nx[0].t}: ${nx[1]===1?'o pastilă':nx[1]+(nx[1]<20?' pastile':' de pastile')}`);
+  return parts.join(' · ')+'.';
+}
+
+function cell(t,p,now){
+  const k=t.id+'_'+p.id,v=markOf(sel,k),act=isDue(p,t,sel);
+  if(!act&&!v)return `<td class="off"><i title="Nu se ia la ${esc(t.t)}"></i><span hidden>nu se ia</span></td>`;
+  const st=v?'done':isMiss(sel,t)?'miss':'';
+  const lab=`${p.name}, ora ${t.t}: ${v?'bifată la '+v:st?'nebifată, întârziată':'nebifată'}`;
+  return `<td><button class="b ${st}" data-k="${k}" aria-pressed="${!!v}" aria-label="${esc(lab)}">${v?X:''}</button><small>${v?esc(v):''}</small></td>`;
+}
+function gridHTML(){
+  const P=shown(sel),T=cfg.times.filter(t=>P.some(p=>isDue(p,t,sel)||markOf(sel,t.id+'_'+p.id)));
+  if(!T.length||!P.length)return `<tbody><tr><td><p class="empty">${!cfg.pills.length?'Adaugă pastile din Setări.':'Nicio pastilă de luat în această zi: tratamentele s-au încheiat sau nu au început încă.'}</p></td></tr></tbody>`;
+  const ns=nowSlot(T),tag='<em class="tag">acum</em>';
+  if(view==='cols'){
+    return `<thead><tr><th class="st" scope="col">Ora</th>${P.map(p=>`<th class="ph" scope="col"><span class="pn">${esc(p.name)}</span>${p.dose?`<span class="pd">${esc(p.dose)}</span>`:''}${course(p,sel)?`<span class="pd cz">${course(p,sel)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${T.map(t=>`<tr><th class="st${t.id===ns?' now':''}" scope="row">${esc(t.t)}${t.id===ns?tag:''}</th>${P.map(p=>cell(t,p)).join('')}</tr>`).join('')}</tbody>`;
+  }
+  return `<thead><tr><th class="st" scope="col">Pastila</th>${T.map(t=>`<th class="tm${t.id===ns?' now':''}" scope="col">${esc(t.t)}${t.id===ns?tag:''}</th>`).join('')}</tr></thead><tbody>${P.map(p=>`<tr><th class="st" scope="row"><span class="pn">${esc(p.name)}</span>${p.dose?`<span class="pd">${esc(p.dose)}</span>`:''}${course(p,sel)?`<span class="pd cz">${course(p,sel)}</span>`:''}</th>${T.map(t=>cell(t,p)).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function render(){
+  const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.k:null;
+  const st=stats(sel),y=addD(today,-1);
+  $('dn').textContent=sel===today?'Azi':sel===y?'Ieri':cap(fmt(sel,{weekday:'long'}));
+  $('ds').textContent=(sel===today||sel===y?cap(fmt(sel,{weekday:'long'}))+', ':'')+fmt(sel,{day:'numeric',month:'long',year:'numeric'});
+  $('next').disabled=sel>=today;
+  $('toToday').hidden=sel===today;
+  $('pfill').style.width=(st.total?Math.round(st.done/st.total*100):0)+'%';
+  $('ptext').textContent=st.done+'/'+st.total;
+  $('ptext').setAttribute('aria-label',`${st.done} din ${st.total} doze bifate`);
+  $('nx').textContent=nextLine(st);
+  $('week').innerHTML=[6,5,4,3,2,1,0].map(i=>{const d=addD(today,-i),s=stats(d),p=s.total?Math.round(s.done/s.total*100):0;return `<button class="wd" data-d="${d}"${d===sel?' aria-current="date"':''} aria-label="${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}: ${s.done} din ${s.total}"><small>${esc(fmt(d,{weekday:'short'}))}</small><b>${parse(d).getDate()}</b><u><i style="width:${p}%"></i></u></button>`}).join('');
+  $('hint').hidden=!(ready()&&!cfgSaved);
+  $('vC').setAttribute('aria-pressed',view==='cols');
+  $('vR').setAttribute('aria-pressed',view==='rows');
+  const g=$('grid');g.className=view;g.innerHTML=gridHTML();
+  drawHist();
+  if(fk){const b=g.querySelector(`[data-k="${fk}"]`);if(b)b.focus({preventScroll:true})}
+}
+function drawHist(){
+  const used=new Set();
+  for(const d in days)if(days[d]&&Object.values(days[d]).some(Boolean))used.add(d);
+  for(const k in over)if(over[k])used.add(k.split('|')[0]);
+  const first=[...used].sort()[0];
+  if(!first){$('hist').innerHTML='<p class="empty">Istoricul apare după primele bife.</p>';return}
+  const rows=[];
+  for(let i=0;i<14;i++){const d=addD(today,-i);if(d<first)break;const s=stats(d),p=s.total?Math.round(s.done/s.total*100):0;
+    rows.push(`<button class="hrow" data-d="${d}"${d===sel?' aria-current="date"':''}><span>${esc(i===0?'Azi':i===1?'Ieri':fmt(d,{weekday:'short',day:'numeric',month:'short'}))}</span><span class="hb" aria-hidden="true"><i style="width:${p}%"></i></span><span class="hn">${s.done}/${s.total}</span></button>`)}
+  $('hist').innerHTML=rows.join('');
+}
+
+function gotDay(id,data){
+  const m=data&&typeof data.m==='object'&&data.m?data.m:{},c={};
+  for(const k in m)if(typeof m[k]==='string'&&TIME.test(m[k]))c[k]=m[k];
+  days[id]=c;
+  for(const ok in over){const i=ok.indexOf('|');if(ok.slice(0,i)===id&&(c[ok.slice(i+1)]||null)===over[ok])delete over[ok]}
+}
+function applyLocal(date,k,v){
+  const d={...(days[date]||{})};if(v)d[k]=v;else delete d[k];
+  days[date]=d;delete over[date+'|'+k];LS.set('pt.days',days);
+}
+function setMark(date,k,v){
+  over[date+'|'+k]=v;
+  applyLocal(date,k,v);
+  render();
+}
+function toggle(k){
+  const date=sel,cur=markOf(date,k),v=cur?null:hm(new Date());
+  setMark(date,k,v);
+  const[tid,pid]=k.split('_'),p=cfg.pills.find(x=>x.id===pid),t=cfg.times.find(x=>x.id===tid);
+  const nm=(p?p.name:'')+', '+(t?t.t:'');
+  toast(v?`${nm}: bifată la ${v}`:`${nm}: bifa a fost ștearsă`,()=>setMark(date,k,cur));
+}
+
+let tT=null,undoFn=null;
+function toast(msg,undo){
+  $('tmsg').textContent=msg;undoFn=undo||null;$('tundo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},5000);
+}
+
+function go(d){
+  sel=d>today?today:d;
+  $('cbox').hidden=true;
+  render();
+}
+
+function report(){
+  const st=stats(sel),L=[`Evidența pastilelor — ${fmt(sel,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`${st.done} din ${st.total} doze bifate`];
+  for(const t of cfg.times){
+    const due=cfg.pills.filter(p=>isDue(p,t,sel)||markOf(sel,t.id+'_'+p.id));
+    if(!due.length)continue;
+    L.push('',`Ora ${t.t}:`);
+    for(const p of due){const v=markOf(sel,t.id+'_'+p.id);L.push(`  ${v?'X':'–'} ${p.name}${p.dose?' ('+p.dose+')':''}${course(p,sel)?', '+course(p,sel):''}${v?' — bifată la '+v:' — nebifată'}`)}
+  }
+  return L.join('\n');
+}
+
+/* settings */
+let draft=null;
+const tval=id=>{const t=cfg.times.find(x=>x.id===id);return t?t.t:null};
+const hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function suggest(f,n){
+  const a=mins(f);if(n<=1)return [f];
+  let st=Math.floor((1200-a)/(n-1)/30)*30;if(st<60)st=60;
+  return Array.from({length:n},(_,i)=>hhmm(Math.min(a+i*st,1439)));
+}
+function openSheet(){
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  const r=ready();
+  $('shLoad').hidden=r;$('shForm').hidden=!r;$('shS').disabled=!r;$('shMsg').hidden=true;
+  if(r){
+    draft={pills:cfg.pills.map(p=>({id:p.id,name:p.name,dose:p.dose,days:p.days||0,start:p.start||'',tv:[...new Set(p.times.map(tval).filter(Boolean))].sort()}))};
+    draft.pills.forEach(p=>{if(!p.tv.length)p.tv=['08:00']});
+    drawP();
+  }
+  $('shX').focus();
+}
+function closeSheet(){$('sheet').hidden=true;document.body.style.overflow='';draft=null;$('setBtn').focus()}
+const tvHTML=p=>p.tv.map((v,j)=>`<label for="pt-${p.id}-${j}">${p.tv.length===1?'Ora':'Ora '+(j+1)}<input type="time" id="pt-${p.id}-${j}" data-f="tv" data-j="${j}" value="${esc(v)}"></label>`).join('');
+function drawP(){
+  const n=draft.pills.length;
+  $('pList').innerHTML=draft.pills.map((p,i)=>`<div class="pc" data-pid="${p.id}"><div class="pc1"><span class="num">${i+1}</span><input id="pn-${p.id}" data-f="name" value="${esc(p.name)}" placeholder="Numele pastilei" aria-label="Numele pastilei ${i+1}" autocomplete="off"></div><input id="pd-${p.id}" data-f="dose" value="${esc(p.dose)}" placeholder="Doză, mențiuni (opțional)" aria-label="Doza pastilei ${i+1}" autocomplete="off"><div class="tms"><label for="pc-${p.id}">De câte ori pe zi<select id="pc-${p.id}" data-f="count">${[1,2,3,4,5,6,7,8].map(k=>`<option value="${k}"${k===p.tv.length?' selected':''}>${k===1?'o dată':k+' ori'}</option>`).join('')}</select></label><span class="tvs" id="tv-${p.id}">${tvHTML(p)}</span></div><div class="dur"><label for="pz-${p.id}">Câte zile<input type="number" inputmode="numeric" min="1" max="3650" id="pz-${p.id}" data-f="days" value="${p.days||''}" placeholder="fără limită"></label><label for="ps-${p.id}">Începând cu<input type="date" id="ps-${p.id}" data-f="start" value="${esc(p.start)}"></label></div><p class="note dinfo" id="pi-${p.id}">${esc(durInfo(p))}</p><div class="pc2"><button class="sm" data-mv="-1"${i?'':' disabled'}>↑ Sus</button><button class="sm" data-mv="1"${i<n-1?'':' disabled'}>↓ Jos</button><button class="sm" data-dp>Șterge</button></div></div>`).join('')||'<p class="note">Nicio pastilă. Apasă „+ Adaugă pastilă”.</p>';
+}
+async function saveSheet(){
+  if(!draft)return;
+  const P=draft.pills.map((p,i)=>({id:p.id,name:p.name.trim()||'Pastila '+(i+1),dose:p.dose.trim(),days:p.days>0?p.days:0,start:p.days>0?(p.start||today):(p.start||''),tv:[...new Set(p.tv.filter(v=>TIME.test(v)))]}));
+  const byVal=new Map(),times=cfg.times.map(t=>({id:t.id,t:t.t}));
+  for(const t of times)if(!byVal.has(t.t))byVal.set(t.t,t.id);
+  for(const p of P)for(const v of p.tv)if(!byVal.has(v)){const id=uid('t');byVal.set(v,id);times.push({id,t:v})}
+  times.sort((x,y)=>mins(x.t)-mins(y.t));
+  const c={times,pills:P.map(p=>({id:p.id,name:p.name,dose:p.dose,days:p.days,start:p.start,times:p.tv.map(v=>byVal.get(v))}))};
+  cfg=c;cfgSaved=true;LS.set('pt.cfg',c);LS.set('pt.saved',1);
+  closeSheet();render();toast('Setările au fost salvate.');
+}
+function onField(e){
+  if(!draft)return;const el=e.target,f=el.dataset.f;if(!f)return;
+  const pc=el.closest('.pc'),p=pc&&draft.pills.find(x=>x.id===pc.dataset.pid);if(!p)return;
+  if(f==='count'){
+    const n=+el.value,old=p.tv.length;if(!(n>=1)||n===old)return;
+    const first=p.tv[0]||'08:00';
+    if(old<=1||p.tv.join()===suggest(first,old).join())p.tv=suggest(first,n);
+    else if(n<old)p.tv=p.tv.slice(0,n);
+    else p.tv=[...p.tv,...suggest(p.tv[old-1],n-old+1).slice(1)];
+    $('tv-'+p.id).innerHTML=tvHTML(p);return;
+  }
+  if(f==='tv'){if(TIME.test(el.value))p.tv[+el.dataset.j]=el.value;return}
+  if(f==='days'){const n=parseInt(el.value,10);p.days=n>0?Math.min(n,3650):0;if(p.days&&!p.start){p.start=today;const s=$('ps-'+p.id);if(s)s.value=today}}
+  else if(f==='start')p.start=DATE.test(el.value)?el.value:'';
+  else p[f]=el.value;
+  const i=$('pi-'+p.id);if(i)i.textContent=durInfo(p);
+}
+$('shb').addEventListener('input',onField);
+$('shb').addEventListener('change',onField);
+$('shb').addEventListener('click',e=>{
+  if(!draft)return;const b=e.target.closest('button');if(!b)return;
+  const pc=b.closest('.pc'),p=pc&&draft.pills.find(x=>x.id===pc.dataset.pid);
+  if('add' in b.dataset){const np={id:uid('p'),name:'',dose:'',days:0,start:'',tv:['08:00']};draft.pills.push(np);drawP();const i=$('pn-'+np.id);if(i){i.focus();i.scrollIntoView({block:'center'})}}
+  else if(p&&b.dataset.mv){const i=draft.pills.indexOf(p),j=i+Number(b.dataset.mv);if(j<0||j>=draft.pills.length)return;draft.pills.splice(i,1);draft.pills.splice(j,0,p);drawP();const n=$('pList').querySelector(`[data-pid="${p.id}"] [data-mv="${b.dataset.mv}"]`);if(n&&!n.disabled)n.focus();else{const m=$('pn-'+p.id);if(m)m.focus({preventScroll:true})}}
+  else if(p&&'dp' in b.dataset){if(!b.classList.contains('arm')){arm(b);return}draft.pills=draft.pills.filter(x=>x!==p);drawP()}
+});
+function arm(b){const old=b.textContent;b.classList.add('arm');b.textContent='Sigur? Atinge iar';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=old}},3500)}
+
+/* events */
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)toggle(b.dataset.k)});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){go(b.dataset.d);window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+$('prev').addEventListener('click',()=>go(addD(sel,-1)));
+$('next').addEventListener('click',()=>go(addD(sel,1)));
+$('toToday').addEventListener('click',()=>go(today));
+const setView=v=>{if(view===v)return;view=v;LS.set('pt.view',v);render();document.querySelector('.blister').scrollLeft=0};
+$('vC').addEventListener('click',()=>setView('cols'));
+$('vR').addEventListener('click',()=>setView('rows'));
+$('setBtn').addEventListener('click',openSheet);
+$('hintBtn').addEventListener('click',openSheet);
+$('shX').addEventListener('click',closeSheet);
+$('shS').addEventListener('click',saveSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+$('tundo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)f()});
+$('copyBtn').addEventListener('click',()=>{
+  const txt=report(),box=$('cbox');
+  const fallback=()=>{box.value=txt;box.hidden=false;box.focus();box.select();toast('Selectează textul de mai jos și copiază-l.')};
+  try{navigator.clipboard.writeText(txt).then(()=>{box.hidden=true;toast('Raportul zilei a fost copiat.')},fallback)}catch(e){fallback()}
+});
+function tick(){const t=ymd(new Date());if(t!==today){const was=sel===today;today=t;if(was)sel=t}render()}
+setInterval(tick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+render();
+
+/* backup and restore */
+const backup=()=>JSON.stringify({app:'evidenta-pastilelor',v:1,saved:new Date().toISOString(),cfg,days});
+function bkMsg(t){const m=$('bkMsg');m.textContent=t;m.hidden=!t}
+function restore(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){bkMsg('Textul nu este o copie validă.');return}
+  const c=o&&clean(o.cfg);
+  if(!c||!o.days||typeof o.days!=='object'){bkMsg('Textul nu este o copie validă.');return}
+  const d={};
+  for(const k in o.days){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!o.days[k]||typeof o.days[k]!=='object')continue;const m={};for(const x in o.days[k])if(typeof o.days[k][x]==='string'&&TIME.test(o.days[k][x]))m[x]=o.days[k][x];d[k]=m}
+  cfg=c;days=d;over={};cfgSaved=true;
+  LS.set('pt.cfg',cfg);LS.set('pt.saved',1);LS.set('pt.days',days);
+  $('rsT').value='';bkMsg('');closeSheet();render();toast('Datele au fost restaurate din copie.');
+}
+$('bkF').addEventListener('click',()=>{
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='pastile-'+today+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  catch(e){bkMsg('Descărcarea nu a mers. Folosește „Copiază copia ca text”.')}
+});
+$('bkT').addEventListener('click',()=>{
+  const t=backup(),f=()=>{$('rsT').value=t;$('rsT').select();bkMsg('Copiază manual textul selectat din căsuța de mai sus.')};
+  try{navigator.clipboard.writeText(t).then(()=>{bkMsg('');toast('Copia a fost copiată. Lipește-o în Notițe sau într-un email.')},f)}catch(e){f()}
+});
+$('rsF').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(restore,()=>bkMsg('Fișierul nu a putut fi citit.'));e.target.value=''});
+$('rsB').addEventListener('click',()=>{const t=$('rsT').value.trim();if(t)restore(t);else bkMsg('Lipește întâi textul copiei.')});
+
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
